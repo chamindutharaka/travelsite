@@ -41,14 +41,14 @@ export function IncludedStandard() {
           <div className="flex items-center gap-3">
             <span className="w-7 h-[1px] bg-[#EF6427]" />
             <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#FBFAF8]/65">
-              Included as standard
+              Included in every journey
             </p>
           </div>
           <h2 id="included-heading" className="font-serif text-[#FBFAF8]">
-            <LineRise>What comes with</LineRise>
+            <LineRise>Thoughtful details,</LineRise>
             <LineRise delay={0.08}>
               <span className="italic font-light text-[#FBFAF8]/85">
-                every multi-day trip.
+                taken care of.
               </span>
             </LineRise>
           </h2>

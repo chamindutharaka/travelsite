@@ -15,9 +15,23 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   LKR: { code: "LKR", symbol: "Rs ", label: "LKR (Rs)", rateFromUsd: 295 },
 };
 
-const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
-  "https://travel.chamindu.com";
+const FALLBACK_SITE_URL = "https://travel.chamindu.com";
+
+function resolveSiteUrl(value?: string): string {
+  const trimmed = value?.trim().replace(/\/+$/, "");
+  if (!trimmed) return FALLBACK_SITE_URL;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    // Fall back to default URL if NEXT_PUBLIC_SITE_URL is not a valid absolute URL
+  }
+  return FALLBACK_SITE_URL;
+}
+
+const rawSiteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const site = {
   brandName: "Ceylon Holidays",

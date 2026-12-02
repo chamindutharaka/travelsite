@@ -197,7 +197,7 @@ export function LanguageSwitcher({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={`Change language (current: ${activeOption.englishName})`}
-        className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-[13.5px] font-medium border transition-colors duration-300 ${
+        className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-full text-[13px] sm:text-[13.5px] font-medium border transition-colors duration-300 ${
           useLightBar
             ? "bg-transparent border-black/15 text-[#1A1A1A] hover:border-[#1A1A1A]"
             : "bg-white/10 border-white/25 text-white hover:bg-white/20 backdrop-blur-sm"

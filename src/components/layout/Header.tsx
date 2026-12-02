@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
 import { Container } from "./Container";
 import { MobileNav } from "./MobileNav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -60,9 +59,11 @@ export function Header() {
     <>
       <header
         className={`${
-          hasFullBleedHero ? "fixed" : "sticky"
-        } top-0 left-0 right-0 z-40 w-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          useLightBar
+          hasFullBleedHero || isMobileNavOpen ? "fixed" : "sticky"
+        } top-0 left-0 right-0 z-50 w-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isMobileNavOpen
+            ? "bg-[#141414] lg:bg-[#FBFAF8]/95 border-b border-white/10 lg:border-black/10 py-4 lg:py-3 text-white lg:text-[#1A1A1A]"
+            : useLightBar
             ? "bg-[#FBFAF8]/95 backdrop-blur-md border-b border-black/10 py-3 text-[#1A1A1A]"
             : "bg-gradient-to-b from-[#141414]/65 via-[#141414]/25 to-transparent py-4 text-white"
         }`}
@@ -72,11 +73,14 @@ export function Header() {
             {/* Brand Lockup */}
             <Link
               href="/"
+              onClick={() => isMobileNavOpen && setIsMobileNavOpen(false)}
               className="group flex flex-col justify-center min-h-[44px] rounded-sm"
             >
               <span
                 className={`font-serif text-[1.25rem] sm:text-2xl font-medium tracking-[-0.02em] leading-none transition-colors duration-300 ${
-                  useLightBar
+                  isMobileNavOpen
+                    ? "text-white lg:text-[#1A1A1A]"
+                    : useLightBar
                     ? "text-[#1A1A1A] group-hover:text-[var(--cinnamon-text)]"
                     : "text-white group-hover:text-white/85"
                 }`}
@@ -85,7 +89,11 @@ export function Header() {
               </span>
               <span
                 className={`text-[11px] font-medium uppercase tracking-[0.2em] mt-1 transition-colors duration-300 ${
-                  useLightBar ? "text-[var(--ink-muted)]" : "text-white/80"
+                  isMobileNavOpen
+                    ? "text-white/65 lg:text-[var(--ink-muted)]"
+                    : useLightBar
+                    ? "text-[var(--ink-muted)]"
+                    : "text-white/80"
                 }`}
               >
                 {site.city} · {site.country}
@@ -164,30 +172,44 @@ export function Header() {
               </Link>
             </div>
 
-            {/* Mobile Controls */}
+            {/* Mobile Controls: Language Switcher + Animated 3-line to X Menu Button */}
             <div className="flex items-center gap-2 lg:hidden">
-              <Link
-                href="/plan-your-trip"
-                className={`inline-flex items-center justify-center min-h-[44px] px-4 py-2 text-[13.5px] font-medium rounded-full transition-colors ${
-                  useLightBar
-                    ? "bg-[#1A1A1A] text-[#FBFAF8] hover:bg-[var(--cinnamon-text)]"
-                    : "bg-[#FBFAF8] text-[#1A1A1A] hover:bg-[var(--cinnamon-text)] hover:text-white"
-                }`}
-              >
-                Plan trip
-              </Link>
+              <LanguageSwitcher
+                variant="header"
+                useLightBar={isMobileNavOpen ? false : useLightBar}
+              />
 
               <button
                 type="button"
-                onClick={() => setIsMobileNavOpen(true)}
-                className={`w-11 h-11 flex items-center justify-center rounded-full transition-colors ${
-                  useLightBar
-                    ? "text-[#1A1A1A] hover:bg-black/5"
-                    : "text-white hover:bg-white/10"
+                onClick={() => setIsMobileNavOpen((prev) => !prev)}
+                aria-expanded={isMobileNavOpen}
+                aria-controls="mobile-navigation-menu"
+                aria-label={isMobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+                className={`w-11 h-11 flex items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  isMobileNavOpen
+                    ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                    : useLightBar
+                    ? "border-black/15 text-[#1A1A1A] hover:bg-black/5"
+                    : "border-white/25 bg-white/10 backdrop-blur-sm text-white hover:bg-white/20"
                 }`}
-                aria-label="Open navigation menu"
               >
-                <Menu className="w-5 h-5" />
+                <span className="flex flex-col items-center justify-center gap-[4px] w-[18px] h-[18px]" aria-hidden="true">
+                  <span
+                    className={`block w-[18px] h-[1.5px] rounded-full bg-current origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isMobileNavOpen ? "translate-y-[5.5px] rotate-45" : ""
+                    }`}
+                  />
+                  <span
+                    className={`block w-[18px] h-[1.5px] rounded-full bg-current origin-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isMobileNavOpen ? "opacity-0 scale-x-0" : "opacity-100 scale-x-100"
+                    }`}
+                  />
+                  <span
+                    className={`block w-[18px] h-[1.5px] rounded-full bg-current origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isMobileNavOpen ? "-translate-y-[5.5px] -rotate-45" : ""
+                    }`}
+                  />
+                </span>
               </button>
             </div>
           </div>

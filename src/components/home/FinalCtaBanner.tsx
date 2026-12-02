@@ -34,20 +34,20 @@ export function FinalCtaBanner() {
           <div className="inline-flex items-center gap-3 justify-center">
             <span className="w-7 h-[1px] bg-[#EF6427]" />
             <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#FBFAF8]/75">
-              Ready when you are
+              Your island story starts here
             </p>
             <span className="w-7 h-[1px] bg-[#EF6427]" />
           </div>
 
           <h2 id="final-cta-heading" className="font-serif text-[#FBFAF8]">
-            <LineRise>Let us plan your Sri Lanka trip</LineRise>
+            <LineRise>Let&apos;s craft your Sri Lanka</LineRise>
             <LineRise delay={0.08}>
-              <span className="italic font-light text-[#FBFAF8]/90">together.</span>
+              <span className="italic font-light text-[#FBFAF8]/90">escape together.</span>
             </LineRise>
           </h2>
 
           <p className="text-[17px] sm:text-[18px] text-[#FBFAF8]/85 mx-auto">
-            Share your rough dates and interests with our team in {site.city}. We reply {site.responseTime} with a clear route and price guide, with no obligation to book.
+            Tell us when you&apos;re thinking of visiting and what excites you most. Our {site.city} specialists reply {site.responseTime} with a personalised route and transparent guide—with zero obligation.
           </p>
         </EditorialReveal>
 

@@ -43,17 +43,17 @@ export function FeaturedTours() {
             <div className="flex items-center gap-3">
               <span className="w-7 h-[1px] bg-[var(--cinnamon)]" />
               <p className="eyebrow-label">
-                Ready-made &amp; customisable trips
+                Signature Itineraries
               </p>
             </div>
             <h2 id="featured-tours-heading" className="font-serif text-[var(--ink)]">
-              <LineRise>Popular Sri Lanka</LineRise>
+              <LineRise>Curated Sri Lanka</LineRise>
               <LineRise delay={0.08}>
                 <span className="italic font-light">journeys.</span>
               </LineRise>
             </h2>
             <p className="text-[var(--ink-muted)]">
-              Use any itinerary below as your starting point. We can shorten, extend, or adjust every stop for your group.
+              Every route below is a flexible canvas—shorten, extend, or upgrade stays to match your travel style.
             </p>
           </div>
 

@@ -30,40 +30,40 @@ const slides: HeroSlide[] = [
     id: "sigiriya",
     video: "/videos/hero-1.mp4",
     poster: "/images/hero/hero-sigiriya.jpg",
-    eyebrow: `Based in ${site.city} · Cultural Triangle`,
-    title: "Private Sri Lanka Trips",
-    tagline: "Planned by locals in Galle.",
+    eyebrow: `Crafted in ${site.city} · Cultural Triangle`,
+    title: "Sri Lanka, Unrushed.",
+    tagline: "Private island journeys shaped by locals who know every bend.",
     subtitle:
-      "Explore ancient rock forts, misty tea hills, wildlife parks, and warm southern beaches with your own car and driver. Pick a ready-made route or adjust every stop to fit your dates.",
-    primaryCtaText: "Plan your trip",
+      "Climb ancient rock citadels at dawn, wander emerald tea estates, and unwind along palm-fringed southern shores—with your own private car, handpicked stays, and zero crowds.",
+    primaryCtaText: "Design your journey",
     primaryCtaLink: "/plan-your-trip",
-    secondaryCtaText: "Browse tours & day trips",
+    secondaryCtaText: "Explore tours & day trips",
     secondaryCtaLink: "/tours",
   },
   {
     id: "highlands",
     video: "/videos/hero-2.mp4",
     poster: "/images/hero/hero-tea-country.jpg",
-    eyebrow: "Hill Country · Tea Estates & Peaks",
-    title: "Misty Hills to Warm Seas",
-    tagline: "Short drives between very different landscapes.",
+    eyebrow: "Tea Highlands · Wildlife & Coast",
+    title: "Misty Peaks to Warm Seas",
+    tagline: "A world of landscapes, only hours apart.",
     subtitle:
-      "Wake up in cool tea-country hills, watch elephants in dry-zone national parks, and end your week by the Indian Ocean without rushing between stops.",
+      "Sip single-estate Ceylon tea above the clouds, track wild leopards at golden hour, and watch the Indian Ocean roll into Galle Fort—all in one seamless itinerary.",
     primaryCtaText: "Explore experiences",
     primaryCtaLink: "/experiences",
-    secondaryCtaText: "See destinations",
+    secondaryCtaText: "Discover destinations",
     secondaryCtaLink: "/destinations",
   },
   {
     id: "tailor-made",
     video: "/videos/hero-3.mp4",
     poster: "/images/destinations/colombo.jpg",
-    eyebrow: "Flexible Routes · Colombo to Galle",
-    title: "Travel at Your Pace",
-    tagline: "Ready-made itineraries, easy to customise.",
+    eyebrow: "20 Signature Routes · 100% Customisable",
+    title: "Your Island, Your Pace",
+    tagline: "Start with a proven route. Make it unmistakably yours.",
     subtitle:
-      "Start with one of our 20 multi-day routes and Galle day trips. Swap hotels, add rest days, or change driving times until the plan matches your group.",
-    primaryCtaText: "Plan your trip",
+      "Swap boutique villas, linger longer by the coast, or add hidden waterfalls. Every kilometre and check-in is tailored around how you love to travel.",
+    primaryCtaText: "Design your journey",
     primaryCtaLink: "/plan-your-trip",
     secondaryCtaText: "View all 20 tours",
     secondaryCtaLink: "/tours",
@@ -72,14 +72,14 @@ const slides: HeroSlide[] = [
     id: "ella",
     video: "/videos/hero-4.mp4",
     poster: "/images/destinations/ella.jpg",
-    eyebrow: "Ella & South Coast · Local Knowledge",
-    title: "Real Local Support",
-    tagline: "One team in Galle from airport pickup to departure.",
+    eyebrow: "Local Concierge · Airport to Farewell",
+    title: "Travel Like You Have a Friend Here",
+    tagline: "One dedicated team in Galle from touchdown to takeoff.",
     subtitle:
-      "Ride the blue highland train across Nine Arches Bridge, walk Galle Fort at sunrise, and message our local desk on WhatsApp whenever you need a hand.",
-    primaryCtaText: "About our Galle team",
+      "Cross the iconic Nine Arches Bridge on the highland train, dine inside Galle Fort's lantern-lit walls, and message our local desk anytime on WhatsApp.",
+    primaryCtaText: "Meet our Galle team",
     primaryCtaLink: "/about",
-    secondaryCtaText: "Photos & 4K videos",
+    secondaryCtaText: "Photos & 4K films",
     secondaryCtaLink: "/gallery",
   },
 ];
@@ -185,7 +185,7 @@ export function HeroSlider() {
       <div className="h-20 sm:h-24 shrink-0 relative z-10" />
 
       {/* Main Left-Aligned Editorial Content */}
-      <Container size="wide" className="relative z-20 my-auto py-8 sm:py-14">
+      <Container size="wide" className="relative z-20 my-auto py-6 sm:py-14">
         <div className="max-w-2xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -194,7 +194,7 @@ export function HeroSlider() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-              className="space-y-4 sm:space-y-5"
+              className="space-y-3.5 sm:space-y-5"
             >
               {/* Eyebrow */}
               <motion.div
@@ -203,8 +203,8 @@ export function HeroSlider() {
                 transition={{ duration: 0.6, delay: 0.04, ease: EDITORIAL_EASE }}
                 className="flex items-center gap-3"
               >
-                <span className="w-7 h-[1px] bg-[#EF6427]" />
-                <span className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/90">
+                <span className="w-6 sm:w-7 h-[1px] bg-[#EF6427]" />
+                <span className="text-[11px] sm:text-[12px] font-medium uppercase tracking-[0.2em] sm:tracking-[0.22em] text-white/90">
                   {slide.eyebrow}
                 </span>
               </motion.div>
@@ -215,7 +215,7 @@ export function HeroSlider() {
                   initial={{ y: "105%", opacity: 0 }}
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.85, delay: 0.08, ease: EDITORIAL_EASE }}
-                  className="font-serif text-[2.4rem] sm:text-6xl lg:text-[4.4rem] font-normal tracking-[-0.025em] text-white leading-[1.06]"
+                  className="font-serif text-[2.65rem] sm:text-6xl lg:text-[4.4rem] font-normal tracking-[-0.025em] text-white leading-[1.04]"
                 >
                   {slide.title}
                 </motion.h1>

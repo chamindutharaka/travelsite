@@ -13,10 +13,10 @@ import {
 
 export function WelcomeSection() {
   const highlights = [
-    "Ready-made routes that you can freely change before booking.",
-    "One private vehicle and local driver for your whole trip.",
-    "Clear advice on which coast has the best weather for your dates.",
-    "Direct WhatsApp support from our team in Galle while you travel.",
+    "Tailored itineraries you can freely shape before you book.",
+    "One private air-conditioned vehicle and trusted local chauffeur-guide throughout.",
+    "Insider monsoon & seasonal timing so you always chase the sunshine.",
+    "24/7 WhatsApp concierge from our Galle team while you are on the road.",
   ];
 
   return (
@@ -32,27 +32,43 @@ export function WelcomeSection() {
               <div className="flex items-center gap-3 mb-3.5">
                 <span className="w-7 h-[1px] bg-[var(--cinnamon)]" />
                 <p className="eyebrow-label">
-                  About {site.brandName}
+                  Welcome to {site.brandName}
                 </p>
               </div>
 
               <h2 id="welcome-heading" className="font-serif text-[var(--ink)]">
-                <LineRise>Easy, personal Sri Lanka trips</LineRise>
+                <LineRise>Discover Sri Lanka</LineRise>
                 <LineRise delay={0.08}>
                   <span className="italic font-light text-[var(--cinnamon)]">
-                    planned on the island.
+                    Beyond the Ordinary.
                   </span>
                 </LineRise>
               </h2>
             </EditorialReveal>
 
-            <EditorialReveal delay={0.1} className="space-y-4 text-[var(--ink-muted)]">
+            <EditorialReveal delay={0.1} className="space-y-4 text-[var(--ink-muted)] leading-relaxed">
               <p className="text-[17px] text-[var(--ink)]">
-                We are a small local team based in Galle. We plan private multi-day tours across Sri Lanka as well as half-day and full-day experiences from the south coast.
+                Sri Lanka is more than a destination. It is an island of hidden places, unforgettable journeys, warm hospitality, and experiences that stay with you long after you return home.
               </p>
 
               <p>
-                Start with one of our ready-made itineraries, or tell us your dates and interests. We adjust hotels, driving times, and stops until the route feels right for you.
+                Based in Galle, Ceylon Holidays is a locally run destination management company built on a genuine love for exploring Sri Lanka. Our team lives here, travels here, and knows the island beyond the usual tourist trails.
+              </p>
+
+              <p>
+                Every route, boutique stay, and chauffeur-guide we recommend is backed by personal experience. We believe in honest recommendations and meaningful experiences that help you discover the very best of Sri Lanka.
+              </p>
+
+              <p>
+                We don&apos;t believe in fixed packages or one-size-fits-all holidays. Every journey begins with a conversation about your interests, travel style, and preferred pace. From there, we create and refine an itinerary that feels entirely your own.
+              </p>
+
+              <p>
+                Whether it&apos;s peaceful coastal escapes, misty mountain landscapes, wildlife encounters, or cultural discoveries, we&apos;ll help you experience Sri Lanka your way.
+              </p>
+
+              <p className="font-medium text-[var(--ink)] pt-1">
+                Not just a holiday in Sri Lanka. A journey designed around you, by people who call this island home.
               </p>
 
               <ul className="space-y-2.5 pt-2">
