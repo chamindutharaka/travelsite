@@ -1,26 +1,28 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { tours } from "@/data/tours";
 import { ComfortLevel, TourCategory } from "@/lib/types";
 import { PLANNER_MONTHS } from "@/lib/schemas";
-import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { TourCard } from "@/components/tours/TourCard";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const CATEGORIES: ("All" | TourCategory)[] = [
   "All",
   "Culture",
+  "Nature",
   "Wildlife",
   "Beach",
   "Adventure",
+  "Hiking",
+  "Food",
+  "Wellness",
   "Honeymoon",
   "Family",
   "Luxury",
-  "Wellness",
 ];
 
 const DURATIONS = [
@@ -28,8 +30,8 @@ const DURATIONS = [
   { id: "1", label: "1 day / half day" },
   { id: "2-4", label: "2–4 days" },
   { id: "5-7", label: "5–7 days" },
-  { id: "8-12", label: "8–12 days" },
-  { id: "13+", label: "13+ days" },
+  { id: "8-14", label: "8–14 days" },
+  { id: "15+", label: "15+ days" },
 ] as const;
 
 const COMFORT_LEVELS: ("All" | ComfortLevel)[] = [
@@ -39,37 +41,61 @@ const COMFORT_LEVELS: ("All" | ComfortLevel)[] = [
   "Luxury",
 ];
 
-const PRICE_RANGES = [
-  { id: "all", label: "Any price" },
-  { id: "under-500", label: "Under $500" },
-  { id: "500-1000", label: "$500 – $1,000" },
-  { id: "1000-2000", label: "$1,000 – $2,000" },
-  { id: "2000+", label: "$2,000+" },
-] as const;
+// Price filter ranges commented out until tour prices are confirmed:
+// const PRICE_RANGES = [
+//   { id: "all", label: "Any price" },
+//   { id: "under-500", label: "Under $500" },
+//   { id: "500-1000", label: "$500 – $1,000" },
+//   { id: "1000-2000", label: "$1,000 – $2,000" },
+//   { id: "2000+", label: "$2,000+" },
+// ] as const;
 
 const SORT_OPTIONS = [
   { id: "popular", label: "Most popular" },
-  { id: "price-asc", label: "Price: low to high" },
-  { id: "price-desc", label: "Price: high to low" },
+  // { id: "price-asc", label: "Price: low to high" },
+  // { id: "price-desc", label: "Price: high to low" },
   { id: "duration-asc", label: "Duration: short to long" },
 ] as const;
+
+function normalizeLocation(raw: string): string {
+  return raw.split("/")[0].trim();
+}
 
 export function ToursCatalog() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { formatPrice, currency } = useCurrency();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const category = (searchParams.get("category") || "All") as "All" | TourCategory;
+  const location = searchParams.get("location") || "all";
   const duration = searchParams.get("duration") || "all";
   const comfort = (searchParams.get("comfort") || "All") as "All" | ComfortLevel;
   const month = searchParams.get("month") || "all";
-  const price = searchParams.get("price") || "all";
+  // const price = searchParams.get("price") || "all";
   const sort = searchParams.get("sort") || "popular";
+
+  // Build unique location list dynamically from tour route data
+  const locationsList = useMemo(() => {
+    const set = new Set<string>();
+    tours.forEach((t) => {
+      t.routeSummary.forEach((stop) => {
+        const clean = normalizeLocation(stop);
+        if (clean && clean.toLowerCase() !== "airport") {
+          set.add(clean);
+        }
+      });
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, []);
 
   const updateParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (!value || value === "all" || value === "All" || (key === "sort" && value === "popular")) {
+    if (
+      !value ||
+      value === "all" ||
+      value === "All" ||
+      (key === "sort" && value === "popular")
+    ) {
       params.delete(key);
     } else {
       params.set(key, value);
@@ -84,10 +110,11 @@ export function ToursCatalog() {
 
   const activeFilterCount = [
     category !== "All",
+    location !== "all",
     duration !== "all",
     comfort !== "All",
     month !== "all",
-    price !== "all",
+    // price !== "all",
   ].filter(Boolean).length;
 
   const filteredTours = useMemo(() => {
@@ -95,11 +122,18 @@ export function ToursCatalog() {
       const tourCats = tour.categories ?? [tour.category];
       if (category !== "All" && !tourCats.includes(category)) return false;
 
+      if (location !== "all") {
+        const matchesLoc = tour.routeSummary.some((stop) =>
+          stop.toLowerCase().includes(location.toLowerCase())
+        );
+        if (!matchesLoc) return false;
+      }
+
       if (duration === "1" && tour.durationDays !== 1) return false;
       if (duration === "2-4" && (tour.durationDays < 2 || tour.durationDays > 4)) return false;
       if (duration === "5-7" && (tour.durationDays < 5 || tour.durationDays > 7)) return false;
-      if (duration === "8-12" && (tour.durationDays < 8 || tour.durationDays > 12)) return false;
-      if (duration === "13+" && tour.durationDays < 13) return false;
+      if (duration === "8-14" && (tour.durationDays < 8 || tour.durationDays > 14)) return false;
+      if (duration === "15+" && tour.durationDays < 15) return false;
 
       if (comfort !== "All" && (tour.comfortLevel ?? "Comfortable") !== comfort) {
         return false;
@@ -109,25 +143,40 @@ export function ToursCatalog() {
         return false;
       }
 
-      if (price === "under-500" && tour.fromPriceUsd >= 500) return false;
-      if (price === "500-1000" && (tour.fromPriceUsd < 500 || tour.fromPriceUsd > 1000)) return false;
-      if (price === "1000-2000" && (tour.fromPriceUsd < 1000 || tour.fromPriceUsd > 2000)) return false;
-      if (price === "2000+" && tour.fromPriceUsd <= 2000) return false;
-
       return true;
     });
 
     const sorted = [...list];
-    if (sort === "price-asc") sorted.sort((a, b) => a.fromPriceUsd - b.fromPriceUsd);
-    else if (sort === "price-desc") sorted.sort((a, b) => b.fromPriceUsd - a.fromPriceUsd);
-    else if (sort === "duration-asc") sorted.sort((a, b) => a.durationDays - b.durationDays);
-    else sorted.sort((a, b) => (a.popularRank ?? 99) - (b.popularRank ?? 99));
+    if (sort === "duration-asc") {
+      sorted.sort((a, b) => a.durationDays - b.durationDays);
+    } else {
+      sorted.sort((a, b) => (a.popularRank ?? 99) - (b.popularRank ?? 99));
+    }
 
     return sorted;
-  }, [category, duration, comfort, month, price, sort]);
+  }, [category, location, duration, comfort, month, sort]);
 
   const filterSelects = (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div>
+        <label htmlFor="filter-location" className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+          Location
+        </label>
+        <select
+          id="filter-location"
+          value={location}
+          onChange={(e) => updateParam("location", e.target.value)}
+          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[15px] text-[var(--ink)]"
+        >
+          <option value="all">Any place</option>
+          {locationsList.map((loc) => (
+            <option key={loc} value={loc}>
+              {loc}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div>
         <label htmlFor="filter-duration" className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
           Duration
@@ -148,7 +197,7 @@ export function ToursCatalog() {
 
       <div>
         <label htmlFor="filter-comfort" className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
-          Comfort level
+          Comfort
         </label>
         <select
           id="filter-comfort"
@@ -184,24 +233,6 @@ export function ToursCatalog() {
       </div>
 
       <div>
-        <label htmlFor="filter-price" className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
-          Price range (USD)
-        </label>
-        <select
-          id="filter-price"
-          value={price}
-          onChange={(e) => updateParam("price", e.target.value)}
-          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[15px] text-[var(--ink)]"
-        >
-          {PRICE_RANGES.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
         <label htmlFor="filter-sort" className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
           Sort by
         </label>
@@ -222,9 +253,9 @@ export function ToursCatalog() {
   );
 
   return (
-    <section className="py-12 sm:py-16 bg-[var(--sand)] text-[var(--ink)]">
+    <section className="section-dense bg-[var(--sand)] text-[var(--ink)]">
       <Container size="wide">
-        {/* Category Chips */}
+        {/* Activity / Style Chips */}
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-2 mb-5 -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
@@ -234,10 +265,10 @@ export function ToursCatalog() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => updateParam("category", cat)}
-                className={`shrink-0 min-h-[44px] px-4 py-2 rounded-full text-[15px] font-semibold border transition-colors ${
+                className={`shrink-0 min-h-[44px] px-4 py-2 rounded-full text-[14.5px] font-medium border transition-colors ${
                   active
-                    ? "bg-[var(--ocean)] text-white border-[var(--ocean)]"
-                    : "bg-[var(--surface)] text-[var(--ink)] border-[var(--line)] hover:border-[var(--ocean)]"
+                    ? "bg-[var(--ink)] text-[var(--sand)] border-[var(--ink)]"
+                    : "bg-[var(--surface)] text-[var(--ink)] border-[var(--line)] hover:border-[var(--ink)]"
                 }`}
               >
                 {cat}
@@ -257,7 +288,7 @@ export function ToursCatalog() {
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-[var(--ocean)] text-white text-[15px] font-semibold"
+              className="lg:hidden inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-[var(--ink)] text-[var(--sand)] text-[15px] font-medium"
             >
               <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
               <span>
@@ -275,7 +306,7 @@ export function ToursCatalog() {
             <button
               type="button"
               onClick={clearAll}
-              className="min-h-[44px] px-4 py-2 rounded-full text-[14px] font-semibold text-[var(--cinnamon)] hover:underline"
+              className="min-h-[44px] px-4 py-2 rounded-full text-[14px] font-semibold text-[var(--cinnamon-text)] hover:text-[var(--cinnamon-dark)] hover:underline"
             >
               Clear all ({activeFilterCount})
             </button>
@@ -284,118 +315,17 @@ export function ToursCatalog() {
 
         {/* Tours Grid or Empty State */}
         {filteredTours.length === 0 ? (
-          <div className="p-10 rounded-2xl bg-[var(--sand-deep)] border border-[var(--line)] text-center space-y-4">
-            <h2 className="font-serif text-[var(--ink)]">
-              No trips match those exact filters.
-            </h2>
-            <p className="text-[var(--ink-muted)] mx-auto">
-              Every route we offer can be adjusted to your dates and budget. Clear your filters or ask our Galle team to build a custom trip.
-            </p>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={clearAll}
-                className="min-h-[48px] px-6 py-3 rounded-full bg-[var(--ocean)] text-white text-[16px] font-semibold"
-              >
-                Clear all filters
-              </button>
-              <Link
-                href="/plan-your-trip"
-                className="min-h-[48px] px-6 py-3 rounded-full bg-[var(--cinnamon)] text-white text-[16px] font-semibold inline-flex items-center justify-center"
-              >
-                Plan a custom trip
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            title="No trips match those exact filters."
+            description="Every route we offer can be adjusted to your dates and budget. Clear your filters or ask our Galle team to build a custom trip."
+            actionLabel="Clear all filters"
+            onAction={clearAll}
+          />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredTours.map((tour) => {
-              const durationBadge =
-                tour.durationLabel || `${tour.durationDays} days`;
-              const displayCats = (tour.categories ?? [tour.category]).slice(0, 2);
-
-              return (
-                <article
-                  key={tour.slug}
-                  className="flex flex-col justify-between rounded-2xl bg-[var(--surface)] border border-[var(--line)] overflow-hidden shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <div>
-                    <Link
-                      href={`/tours/${tour.slug}`}
-                      className="block relative aspect-[16/10] bg-[var(--sand-deep)] overflow-hidden"
-                    >
-                      <Image
-                        src={tour.heroImage}
-                        alt={tour.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                      <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full text-[13px] font-semibold bg-[var(--ocean-dark)]/90 text-white">
-                        {durationBadge}
-                      </span>
-                      {tour.comfortLevel && (
-                        <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-[13px] font-semibold bg-[var(--sand)]/95 text-[var(--ink)]">
-                          {tour.comfortLevel}
-                        </span>
-                      )}
-                    </Link>
-
-                    <div className="p-5 sm:p-6 space-y-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {displayCats.map((c) => (
-                          <span
-                            key={c}
-                            className="px-2.5 py-0.5 rounded-full text-[13px] font-medium bg-[var(--sand-deep)] text-[var(--ocean)]"
-                          >
-                            {c}
-                          </span>
-                        ))}
-                      </div>
-
-                      <h2 className="font-serif text-[1.35rem] font-semibold text-[var(--ink)] leading-snug">
-                        <Link
-                          href={`/tours/${tour.slug}`}
-                          className="hover:text-[var(--ocean)] transition-colors"
-                        >
-                          {tour.title}
-                        </Link>
-                      </h2>
-
-                      <p className="text-[15px] text-[var(--ink-muted)] line-clamp-2">
-                        {tour.tagline}
-                      </p>
-
-                      <p className="text-[14px] text-[var(--ink-muted)] pt-2 border-t border-[var(--line)] truncate">
-                        {tour.routeSummary.join(" → ")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-5 sm:px-6 py-4 border-t border-[var(--line)] bg-[var(--sand)]/60 flex items-center justify-between gap-3">
-                    <div>
-                      <span className="block text-[13px] text-[var(--ink-muted)]">
-                        Indicative from {currency !== "USD" ? "(approx.)" : ""}
-                      </span>
-                      <span className="font-serif text-xl font-semibold text-[var(--ink)]">
-                        {formatPrice(tour.fromPriceUsd)}
-                      </span>
-                      <span className="text-[13px] text-[var(--ink-muted)]">
-                        {" "}
-                        / person
-                      </span>
-                    </div>
-
-                    <Link
-                      href={`/plan-your-trip?tour=${tour.slug}`}
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full bg-[var(--cinnamon)] hover:bg-[var(--cinnamon-dark)] text-white text-[15px] font-semibold transition-colors shrink-0"
-                    >
-                      Enquire
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-9">
+            {filteredTours.map((tour) => (
+              <TourCard key={tour.slug} tour={tour} ctaLabel="View tour" />
+            ))}
           </div>
         )}
       </Container>
@@ -414,7 +344,7 @@ export function ToursCatalog() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
-              <h2 className="font-serif text-xl font-semibold text-[var(--ink)]">
+              <h2 className="font-serif text-xl font-medium text-[var(--ink)]">
                 Filter tours
               </h2>
               <button
@@ -434,7 +364,7 @@ export function ToursCatalog() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="min-h-[46px] px-5 rounded-full border border-[var(--line)] text-[15px] font-semibold text-[var(--ink)]"
+                  className="min-h-[46px] px-5 rounded-full border border-[var(--line)] text-[15px] font-medium text-[var(--ink)]"
                 >
                   Clear all
                 </button>
@@ -442,7 +372,7 @@ export function ToursCatalog() {
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex-1 min-h-[46px] px-5 rounded-full bg-[var(--cinnamon)] text-white text-[16px] font-semibold"
+                className="flex-1 min-h-[46px] px-5 rounded-full bg-[var(--cinnamon-text)] hover:bg-[var(--cinnamon-dark)] text-white text-[16px] font-medium transition-colors"
               >
                 Show {filteredTours.length} trips
               </button>

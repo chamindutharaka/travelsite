@@ -30,7 +30,7 @@ export function FloatingWhatsApp() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with Ceylon Holidays on WhatsApp"
-          className="inline-flex items-center gap-2.5 min-h-[48px] px-5 py-3 rounded-full bg-[#141414] hover:bg-[#EF6427] text-[#FBFAF8] text-[14px] font-medium shadow-[0_12px_32px_rgba(20,20,20,0.22)] border border-white/15 transition-colors duration-300"
+          className="inline-flex items-center gap-2.5 min-h-[48px] px-5 py-3 rounded-full bg-[#141414] hover:bg-[var(--cinnamon-text)] text-[#FBFAF8] text-[14px] font-medium shadow-[0_12px_32px_rgba(20,20,20,0.22)] border border-white/15 transition-colors duration-300"
         >
           <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>WhatsApp Galle</span>
@@ -58,7 +58,7 @@ export function FloatingWhatsApp() {
 
             <Link
               href="/plan-your-trip"
-              className="flex-1 inline-flex items-center justify-center min-h-[46px] px-5 rounded-full bg-[#1A1A1A] hover:bg-[#EF6427] text-[#FBFAF8] text-[15px] font-medium transition-colors"
+              className="flex-1 inline-flex items-center justify-center min-h-[46px] px-5 rounded-full bg-[#1A1A1A] hover:bg-[var(--cinnamon-text)] text-[#FBFAF8] text-[15px] font-medium transition-colors"
             >
               Plan my trip
             </Link>

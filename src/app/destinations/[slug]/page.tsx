@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
+import { TourCard } from "@/components/tours/TourCard";
 import { destinations } from "@/content/destinations";
-import { tours } from "@/content/tours";
-import { company } from "@/content/company";
+import { tours } from "@/data/tours";
+import { buildWhatsAppLink, site } from "@/lib/site";
 import { getBreadcrumbSchema } from "@/lib/seo";
-import { generateWhatsAppLink } from "@/lib/utils";
 
 interface DestinationPageProps {
   params: Promise<{ slug: string }>;
@@ -20,7 +20,9 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: DestinationPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: DestinationPageProps): Promise<Metadata> {
   const { slug } = await params;
   const dest = destinations.find((d) => d.slug === slug);
   if (!dest) return { title: "Destination Not Found" };
@@ -29,17 +31,19 @@ export async function generateMetadata({ params }: DestinationPageProps): Promis
     title: `${dest.name} Travel Guide | Sri Lanka`,
     description: dest.overview,
     alternates: {
-      canonical: `${company.canonicalUrl}/destinations/${dest.slug}`,
+      canonical: `${site.siteUrl}/destinations/${dest.slug}`,
     },
     openGraph: {
-      title: `${dest.name} Travel Guide | Ceylon Holidays`,
+      title: `${dest.name} Travel Guide | ${site.brandName}`,
       description: dest.tagline,
       images: [dest.heroImage],
     },
   };
 }
 
-export default async function DestinationDetailPage({ params }: DestinationPageProps) {
+export default async function DestinationDetailPage({
+  params,
+}: DestinationPageProps) {
   const { slug } = await params;
   const dest = destinations.find((d) => d.slug === slug);
 
@@ -57,8 +61,9 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
     t.routeSummary.some((r) => r.toLowerCase().includes(dest.name.toLowerCase()))
   );
 
-  const whatsappMessage = `Hello Ceylon Holidays! I am interested in visiting ${dest.name} on a tailor-made journey. Could you advise on the best itinerary?`;
-  const whatsappUrl = generateWhatsAppLink(whatsappMessage);
+  const whatsappUrl = buildWhatsAppLink(
+    `Hello ${site.brandName}! I would like to include ${dest.name} in a private Sri Lanka trip. Could you suggest a route?`
+  );
 
   return (
     <>
@@ -69,37 +74,52 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
 
       <div className="bg-[var(--sand)] pb-24">
         {/* Hero */}
-        <div className="relative min-h-[50vh] lg:min-h-[60vh] flex items-end bg-[var(--ocean-dark)] text-white overflow-hidden py-16">
+        <div className="relative min-h-[50vh] lg:min-h-[60vh] flex items-end bg-[#141414] text-white overflow-hidden py-16">
           <Image
             src={dest.heroImage}
-            alt={dest.name}
+            alt={`${dest.name} in ${dest.region}, Sri Lanka`}
             fill
             priority
             sizes="100vw"
-            className="object-cover opacity-50"
+            className="object-cover opacity-55"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--ocean-dark)] via-[var(--ocean)]/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/55 to-[#141414]/35" />
 
-          <Container size="wide" className="relative z-10">
-            <nav className="flex items-center space-x-2 text-xs text-white/85 mb-4" aria-label="Breadcrumb">
-              <Link href="/" className="hover:text-white">Home</Link>
-              <span>/</span>
-              <Link href="/destinations" className="hover:text-white">Destinations</Link>
-              <span>/</span>
-              <span className="text-[var(--gold)] font-medium">{dest.name}</span>
+          <Container size="wide" className="relative z-10 pt-16">
+            <nav
+              className="flex items-center space-x-2 text-[13px] text-white/85 mb-4"
+              aria-label="Breadcrumb"
+            >
+              <Link href="/" className="hover:text-white hover:underline">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link
+                href="/destinations"
+                className="hover:text-white hover:underline"
+              >
+                Destinations
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-white font-medium">{dest.name}</span>
             </nav>
 
             <div className="max-w-3xl space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--gold)]">
-                {dest.region}
-              </span>
-              <h1 className="font-serif text-4xl sm:text-6xl font-bold tracking-tight text-white">
+              <div className="flex items-center gap-3">
+                <span className="w-7 h-[1px] bg-[var(--cinnamon)]" />
+                <span className="text-[13px] font-medium uppercase tracking-[0.16em] text-white/85">
+                  {dest.region}
+                </span>
+              </div>
+              <h1 className="font-serif text-white font-normal">
                 {dest.name}
                 {dest.sinhalaName && (
-                  <span className="text-2xl font-normal text-white/85 ml-3">({dest.sinhalaName})</span>
+                  <span className="text-2xl font-light text-white/80 ml-3">
+                    ({dest.sinhalaName})
+                  </span>
                 )}
               </h1>
-              <p className="text-base sm:text-xl text-white/90 font-light">
+              <p className="text-[17px] sm:text-[18px] text-white/90">
                 {dest.tagline}
               </p>
             </div>
@@ -109,84 +129,74 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
         {/* Content */}
         <Container size="wide" className="mt-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            {/* Left Main (Col 1-8) */}
+            {/* Left Main */}
             <div className="lg:col-span-8 space-y-10">
-              <section className="bg-white p-8 rounded-3xl border border-[var(--line)] shadow-sm space-y-4">
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
+              <section className="bg-[var(--surface)] p-6 sm:p-8 rounded-2xl border border-[var(--line)] space-y-4">
+                <h2 className="font-serif text-[var(--ink)]">
                   About {dest.name}
                 </h2>
-                <p className="text-sm sm:text-base text-[var(--ink)] leading-relaxed font-light">
+                <p className="text-[var(--ink-muted)] leading-relaxed">
                   {dest.overview}
                 </p>
               </section>
 
               {/* Highlights */}
-              <section className="bg-white p-8 rounded-3xl border border-[var(--line)] shadow-sm space-y-4">
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
-                  What Makes {dest.name} Special
+              <section className="bg-[var(--surface)] p-6 sm:p-8 rounded-2xl border border-[var(--line)] space-y-4">
+                <h2 className="font-serif text-[var(--ink)]">
+                  What makes {dest.name} worth visiting
                 </h2>
-                <div className="space-y-3">
+                <ul className="space-y-3">
                   {dest.highlights.map((h, i) => (
-                    <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-[var(--sand)] border border-[var(--line)] text-xs sm:text-sm text-[var(--ink)] font-light">
-                      <span className="text-[var(--cinnamon)] font-bold shrink-0">—</span>
+                    <li
+                      key={i}
+                      className="flex items-start gap-3 p-4 rounded-xl bg-[var(--sand)] border border-[var(--line)] text-[15px] text-[var(--ink)]"
+                    >
+                      <span
+                        className="text-[var(--cinnamon-text)] font-bold shrink-0"
+                        aria-hidden="true"
+                      >
+                        —
+                      </span>
                       <span>{h}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </section>
 
-              {/* Matching Tours */}
+              {/* Matching Tours — Unified TourCard */}
               {matchingTours.length > 0 && (
                 <section className="space-y-6">
-                  <h3 className="font-serif text-2xl font-bold text-[var(--ink)]">
-                    Sample Journeys That Include {dest.name}
-                  </h3>
+                  <h2 className="font-serif text-[var(--ink)]">
+                    Trips that include {dest.name}
+                  </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {matchingTours.map((t) => (
-                      <div key={t.slug} className="rounded-2xl bg-white border border-[var(--line)] p-6 shadow-sm hover:shadow-md transition-shadow">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ocean)] block mb-1">
-                          {t.category} • {t.durationDays} Days
-                        </span>
-                        <h4 className="font-serif text-xl font-bold text-[var(--ink)] mb-2">
-                          <Link href={`/tours/${t.slug}`} className="hover:text-[var(--ocean)] transition-colors">
-                            {t.title}
-                          </Link>
-                        </h4>
-                        <p className="text-xs text-[var(--ink)] line-clamp-2 mb-4 font-light">
-                          {t.tagline}
-                        </p>
-                        <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
-                          <span className="text-xs font-bold text-[var(--ink)]">
-                            From ${t.fromPriceUsd.toLocaleString()}/person
-                          </span>
-                          <Link href={`/tours/${t.slug}`} className="text-xs font-semibold text-[var(--cinnamon)] hover:text-[var(--cinnamon-dark)]">
-                            View Tour →
-                          </Link>
-                        </div>
-                      </div>
+                      <TourCard key={t.slug} tour={t} ctaLabel="View tour" />
                     ))}
                   </div>
                 </section>
               )}
             </div>
 
-            {/* Right Sidebar (Col 9-12) */}
+            {/* Right Sidebar */}
             <div className="lg:col-span-4 space-y-6">
-              {/* Climate & Seasonality Card */}
-              <div className="bg-white p-7 rounded-3xl border border-[var(--line)] shadow-sm space-y-4">
-                <h3 className="font-serif text-xl font-bold text-[var(--ink)] border-b border-[var(--line)] pb-2">
-                  Climate & Best Months
+              <div className="bg-[var(--surface)] p-7 rounded-2xl border border-[var(--line)] space-y-4">
+                <h3 className="font-serif text-[var(--ink)] border-b border-[var(--line)] pb-2.5">
+                  Weather &amp; best months
                 </h3>
-                <p className="text-xs text-[var(--ink)] leading-relaxed font-light">
+                <p className="text-[15px] text-[var(--ink-muted)] leading-relaxed">
                   {dest.climateSummary}
                 </p>
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink)] block mb-2">
-                    Ideal Visiting Season:
+                  <span className="eyebrow-label block mb-2.5">
+                    Ideal visiting months
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {dest.bestMonths.map((m) => (
-                      <span key={m} className="px-2.5 py-1 rounded-md bg-[var(--sand-deep)] border border-[var(--line)] text-[var(--ink)] text-xs font-semibold">
+                      <span
+                        key={m}
+                        className="px-3 py-1 rounded-full bg-[var(--sand-deep)] border border-[var(--line)] text-[var(--ink)] text-[13px] font-medium"
+                      >
                         {m}
                       </span>
                     ))}
@@ -194,35 +204,36 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
                 </div>
               </div>
 
-              {/* Nearby Places */}
-              <div className="bg-white p-7 rounded-3xl border border-[var(--line)] shadow-sm space-y-4">
-                <h3 className="font-serif text-xl font-bold text-[var(--ink)] border-b border-[var(--line)] pb-2">
-                  Nearby Places to Combine
+              <div className="bg-[var(--surface)] p-7 rounded-2xl border border-[var(--line)] space-y-4">
+                <h3 className="font-serif text-[var(--ink)] border-b border-[var(--line)] pb-2.5">
+                  Nearby places to combine
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {dest.nearbyPlaces.map((place) => (
-                    <span key={place} className="px-3 py-1.5 rounded-lg bg-[var(--sand-deep)] text-xs font-medium text-[var(--ink)]">
+                    <span
+                      key={place}
+                      className="px-3 py-1.5 rounded-full bg-[var(--sand-deep)] border border-[var(--line)] text-[13.5px] font-medium text-[var(--ink)]"
+                    >
                       {place}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Quick Inquiry */}
-              <div className="bg-[var(--ocean)] text-white p-7 rounded-3xl space-y-4 border border-navy-800">
-                <h4 className="font-serif text-xl font-bold">
-                  Add {dest.name} to Your Trip
-                </h4>
-                <p className="text-xs text-white/85 leading-relaxed font-light">
-                  Tell our Galle team you&apos;d like to include {dest.name} in your private itinerary.
+              <div className="bg-[#141414] text-[#FBFAF8] p-7 rounded-2xl space-y-4">
+                <h3 className="font-serif text-[#FBFAF8]">
+                  Add {dest.name} to your trip
+                </h3>
+                <p className="text-[15px] text-[#FBFAF8]/80 leading-relaxed">
+                  Tell our Galle team you want to include {dest.name} in your private itinerary.
                 </p>
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[var(--ocean)] hover:bg-[var(--ocean-dark)] text-white text-xs font-semibold transition-colors duration-200"
+                  className="w-full inline-flex items-center justify-center min-h-[46px] px-5 py-3 rounded-full bg-[var(--cinnamon-text)] hover:bg-[var(--cinnamon-dark)] text-white text-[15px] font-medium transition-colors duration-300"
                 >
-                  <span>Chat with Designer on WhatsApp →</span>
+                  Ask on WhatsApp →
                 </a>
               </div>
             </div>

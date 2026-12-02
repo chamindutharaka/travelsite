@@ -1,6 +1,5 @@
 import React from "react";
 import { HeroSlider } from "@/components/home/HeroSlider";
-import { TrustBar } from "@/components/home/TrustBar";
 import { WelcomeSection } from "@/components/home/WelcomeSection";
 import { WhyUsSection } from "@/components/home/WhyUsSection";
 import { HomePlannerTeaser } from "@/components/planner/HomePlannerTeaser";
@@ -19,9 +18,6 @@ export default function HomePage() {
     <>
       {/* Hero with single performance-aware video (poster on mobile/reduced-motion/save-data) */}
       <HeroSlider />
-
-      {/* Truthful Trust Bar */}
-      <TrustBar />
 
       {/* Welcome (sand) */}
       <WelcomeSection />

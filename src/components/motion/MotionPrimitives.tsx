@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 export const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const WIPE_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
@@ -18,14 +18,14 @@ export function EditorialReveal({
   children,
   className = "",
   delay = 0,
-  y = 26,
+  y = 20,
 }: RevealProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.8, delay, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.75, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
       {children}
@@ -33,7 +33,10 @@ export function EditorialReveal({
   );
 }
 
-/** Masked headline line-rise animation matching reference editorial titles */
+/**
+ * Masked headline line-rise animation.
+ * Observes the outer non-shifted wrapper so IntersectionObserver always fires reliably.
+ */
 export function LineRise({
   children,
   className = "",
@@ -43,14 +46,16 @@ export function LineRise({
   className?: string;
   delay?: number;
 }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const isInView = useInView(ref, { once: true, amount: "some" });
+
   return (
-    <span className={`block overflow-hidden ${className}`}>
+    <span ref={ref} className={`block overflow-hidden pb-[0.06em] ${className}`}>
       <motion.span
         className="block"
-        initial={{ y: "105%", opacity: 0 }}
-        whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.9, delay, ease: EDITORIAL_EASE }}
+        initial={{ y: "100%", opacity: 0 }}
+        animate={isInView ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
+        transition={{ duration: 0.85, delay, ease: EDITORIAL_EASE }}
       >
         {children}
       </motion.span>
@@ -68,12 +73,19 @@ export function ImageWipeReveal({
   className?: string;
   delay?: number;
 }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(ref, { once: true, amount: "some" });
+
   return (
     <motion.div
+      ref={ref}
       initial={{ clipPath: "inset(8% 0% 0% 0%)", opacity: 0, scale: 1.04 }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 1.0, delay, ease: WIPE_EASE }}
+      animate={
+        isInView
+          ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, scale: 1 }
+          : { clipPath: "inset(8% 0% 0% 0%)", opacity: 0, scale: 1.04 }
+      }
+      transition={{ duration: 0.95, delay, ease: WIPE_EASE }}
       className={className}
     >
       {children}
@@ -121,11 +133,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24 },
+        hidden: { opacity: 0, y: 20 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.75, ease: EDITORIAL_EASE },
+          transition: { duration: 0.7, ease: EDITORIAL_EASE },
         },
       }}
       className={className}

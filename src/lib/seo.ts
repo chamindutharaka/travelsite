@@ -49,7 +49,7 @@ export function getTouristTripSchema(tour: Tour) {
   return {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
-    name: tour.title,
+    name: tour.seoTitle || tour.title,
     description: tour.overview,
     touristType: tour.categories ? tour.categories.join(", ") : tour.category,
     itinerary: {
@@ -65,12 +65,16 @@ export function getTouristTripSchema(tour: Tour) {
         },
       })),
     },
-    offers: {
-      "@type": "Offer",
-      price: tour.fromPriceUsd,
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    },
+    ...(tour.fromPriceUsd !== null
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: tour.fromPriceUsd,
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+          },
+        }
+      : {}),
     provider: {
       "@type": "TravelAgency",
       name: site.brandName,

@@ -70,7 +70,7 @@ export function Footer() {
 
             {/* Explore */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h3 className="font-sans text-[12px] font-medium uppercase tracking-[0.2em] text-[#EF6427]">
+              <h3 className="font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-[#FBFAF8]">
                 Explore
               </h3>
               <ul className="space-y-2.5 text-[14.5px] text-[#FBFAF8]/75">
@@ -87,7 +87,7 @@ export function Footer() {
 
             {/* Destinations */}
             <div className="lg:col-span-3 space-y-3.5">
-              <h3 className="font-sans text-[12px] font-medium uppercase tracking-[0.2em] text-[#EF6427]">
+              <h3 className="font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-[#FBFAF8]">
                 Popular Places
               </h3>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14.5px] text-[#FBFAF8]/75">
@@ -104,7 +104,7 @@ export function Footer() {
 
             {/* Contact */}
             <div className="sm:col-span-2 lg:col-span-3 space-y-3.5">
-              <h3 className="font-sans text-[12px] font-medium uppercase tracking-[0.2em] text-[#EF6427]">
+              <h3 className="font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-[#FBFAF8]">
                 Talk to Our Galle Team
               </h3>
               <ul className="space-y-2.5 text-[14.5px] text-[#FBFAF8]/75">
@@ -166,7 +166,7 @@ export function Footer() {
                 <button
                   type="submit"
                   disabled={newsletterStatus === "loading"}
-                  className="min-h-[48px] px-7 py-3 text-[15px] font-medium rounded-full bg-[#FBFAF8] text-[#141414] hover:bg-[#EF6427] hover:text-white transition-colors duration-300 shrink-0 disabled:opacity-60"
+                  className="min-h-[48px] px-7 py-3 text-[15px] font-medium rounded-full bg-[#FBFAF8] text-[#141414] hover:bg-[var(--cinnamon-text)] hover:text-white transition-colors duration-300 shrink-0 disabled:opacity-60"
                 >
                   Subscribe
                 </button>

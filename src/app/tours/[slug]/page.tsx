@@ -5,10 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { TourPriceBox } from "@/components/tours/TourPriceBox";
+import { TourCard } from "@/components/tours/TourCard";
 import { tours } from "@/data/tours";
-import { faqs } from "@/content/faqs";
+import { faqs as defaultFaqs } from "@/content/faqs";
 import { site } from "@/lib/site";
 import { getTouristTripSchema, getBreadcrumbSchema } from "@/lib/seo";
+import { TourType } from "@/lib/types";
 
 interface TourPageProps {
   params: Promise<{ slug: string }>;
@@ -27,16 +29,16 @@ export async function generateMetadata({
   const tour = tours.find((t) => t.slug === slug);
   if (!tour) return { title: "Tour Not Found" };
 
-  const durationText = tour.durationLabel || `${tour.durationDays} Days`;
+  const metaTitle = tour.seoTitle || tour.title;
 
   return {
-    title: `${tour.title} (${durationText})`,
+    title: metaTitle,
     description: tour.overview,
     alternates: {
       canonical: `${site.siteUrl}/tours/${tour.slug}`,
     },
     openGraph: {
-      title: `${tour.title} | ${site.brandName}`,
+      title: `${metaTitle} | ${site.brandName}`,
       description: tour.tagline,
       images: [tour.heroImage],
     },
@@ -51,6 +53,14 @@ export default async function TourDetailPage({ params }: TourPageProps) {
     notFound();
   }
 
+  const tourType: TourType =
+    tour.type ??
+    (tour.isDayExperience
+      ? "day"
+      : tour.durationDays <= 4
+      ? "short-break"
+      : "multi-day");
+
   const durationLabel =
     tour.durationLabel ||
     `${tour.durationDays} days / ${tour.durationNights} nights`;
@@ -62,16 +72,24 @@ export default async function TourDetailPage({ params }: TourPageProps) {
     { name: tour.title, url: `/tours/${tour.slug}` },
   ]);
 
-  const relatedTours = tours
-    .filter((t) => t.slug !== tour.slug)
-    .sort((a, b) => {
-      const aMatch = a.category === tour.category ? 0 : 1;
-      const bMatch = b.category === tour.category ? 0 : 1;
-      return aMatch - bMatch;
-    })
-    .slice(0, 3);
+  const relatedTours =
+    tour.relatedSlugs && tour.relatedSlugs.length > 0
+      ? tour.relatedSlugs
+          .map((relSlug) => tours.find((t) => t.slug === relSlug))
+          .filter((t): t is NonNullable<typeof t> => Boolean(t))
+          .slice(0, 3)
+      : tours
+          .filter((t) => t.slug !== tour.slug)
+          .sort((a, b) => {
+            const aMatch = a.category === tour.category ? 0 : 1;
+            const bMatch = b.category === tour.category ? 0 : 1;
+            return aMatch - bMatch;
+          })
+          .slice(0, 3);
 
   const displayCats = tour.categories ?? [tour.category];
+  const displayFaqs =
+    tour.faqs && tour.faqs.length > 0 ? tour.faqs : defaultFaqs.slice(0, 4);
 
   return (
     <>
@@ -89,14 +107,14 @@ export default async function TourDetailPage({ params }: TourPageProps) {
         <div className="relative min-h-[420px] sm:min-h-[500px] flex items-end bg-[var(--ocean-dark)] text-white overflow-hidden">
           <Image
             src={tour.heroImage}
-            alt={tour.title}
+            alt={`${tour.title} — ${tour.routeSummary.join(", ")}`}
             fill
             priority
             sizes="100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-[var(--ocean-dark)]/50" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--ocean-dark)]/95 via-[var(--ocean-dark)]/45 to-[var(--ocean-dark)]/65" />
+          <div className="absolute inset-0 bg-[#141414]/45" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/95 via-[#141414]/45 to-[#141414]/65" />
 
           <Container size="wide" className="relative z-10 pt-28 pb-10 sm:pb-14">
             <nav
@@ -111,7 +129,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 Tours
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-[var(--gold)] font-medium">{tour.title}</span>
+              <span className="text-white font-medium">{tour.title}</span>
             </nav>
 
             <div className="max-w-3xl space-y-3.5">
@@ -119,19 +137,19 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 {displayCats.map((cat) => (
                   <span
                     key={cat}
-                    className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[13px] font-semibold text-white"
+                    className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[13px] font-medium text-white"
                   >
                     {cat}
                   </span>
                 ))}
                 {tour.comfortLevel && (
-                  <span className="px-3 py-1 rounded-full bg-[var(--gold)] text-[var(--ocean-dark)] text-[13px] font-semibold">
+                  <span className="px-3 py-1 rounded-full bg-[var(--cinnamon-text)] text-white text-[13px] font-medium">
                     {tour.comfortLevel}
                   </span>
                 )}
               </div>
 
-              <h1 className="font-serif text-white font-semibold">
+              <h1 className="font-serif text-white font-normal">
                 {tour.title}
               </h1>
 
@@ -140,13 +158,13 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               </p>
 
               <div className="pt-2 flex flex-wrap gap-2.5 text-[14px] font-medium text-white">
-                <span className="px-3.5 py-1.5 rounded-full bg-[var(--ocean-dark)]/80 border border-white/25">
+                <span className="px-3.5 py-1.5 rounded-full bg-[#141414]/80 border border-white/25">
                   {durationLabel}
                 </span>
-                <span className="px-3.5 py-1.5 rounded-full bg-[var(--ocean-dark)]/80 border border-white/25">
-                  Activity level: {tour.fitnessLevel}
+                <span className="px-3.5 py-1.5 rounded-full bg-[#141414]/80 border border-white/25">
+                  Pace: {tour.fitnessLevel}
                 </span>
-                <span className="px-3.5 py-1.5 rounded-full bg-[var(--ocean-dark)]/80 border border-white/25">
+                <span className="px-3.5 py-1.5 rounded-full bg-[#141414]/80 border border-white/25">
                   Best time: {tour.bestSeasons}
                 </span>
               </div>
@@ -166,10 +184,18 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               </p>
               {tour.suitableFor && tour.suitableFor.length > 0 && (
                 <p className="text-[14px] text-[var(--ink-muted)]">
-                  Great for: <strong className="text-[var(--ink)]">{tour.suitableFor.join(" · ")}</strong>
+                  Great for:{" "}
+                  <strong className="text-[var(--ink)]">
+                    {tour.suitableFor.join(" · ")}
+                  </strong>
                 </p>
               )}
             </div>
+            {tour.seasonNote && (
+              <p className="text-[14px] text-[var(--ink-muted)] mt-1.5">
+                {tour.seasonNote}
+              </p>
+            )}
           </Container>
         </div>
 
@@ -194,7 +220,10 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                           {stop}
                         </span>
                         {i < tour.routeSummary.length - 1 && (
-                          <span className="text-[var(--ocean)]" aria-hidden="true">
+                          <span
+                            className="text-[var(--cinnamon-text)]"
+                            aria-hidden="true"
+                          >
                             →
                           </span>
                         )}
@@ -213,8 +242,11 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                       key={i}
                       className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[var(--sand)] border border-[var(--line)] text-[15px] text-[var(--ink)]"
                     >
-                      <span className="text-[var(--leaf)] font-bold shrink-0" aria-hidden="true">
-                        ✓
+                      <span
+                        className="text-[var(--leaf)] font-bold shrink-0"
+                        aria-hidden="true"
+                      >
+                        —
                       </span>
                       <span>{h}</span>
                     </li>
@@ -226,7 +258,9 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               <section className="bg-[var(--surface)] p-6 sm:p-8 rounded-2xl border border-[var(--line)] space-y-5">
                 <div className="border-b border-[var(--line)] pb-4">
                   <h2 className="font-serif text-[var(--ink)]">
-                    Day-by-day plan
+                    {tourType === "day" || tourType === "transfer"
+                      ? "How the day works"
+                      : "Day-by-day plan"}
                   </h2>
                   <p className="text-[15px] text-[var(--ink-muted)] mt-1">
                     Every stop, hotel, and timing can be adjusted before you book.
@@ -242,20 +276,23 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                     >
                       <summary className="flex items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer list-none min-h-[56px]">
                         <div className="flex items-center gap-3.5">
-                          <span className="w-9 h-9 rounded-full bg-[var(--ocean)] text-white font-semibold text-[14px] flex items-center justify-center shrink-0">
-                            D{day.day}
+                          <span className="w-9 h-9 rounded-full bg-[var(--ink)] text-[var(--sand)] font-medium text-[14px] flex items-center justify-center shrink-0">
+                            {tourType === "day" || tourType === "transfer"
+                              ? `${day.day}`
+                              : `D${day.day}`}
                           </span>
                           <div>
-                            <span className="text-[13px] font-semibold text-[var(--ocean)] block">
+                            <span className="text-[13px] font-semibold text-[var(--cinnamon-text)] block">
                               {day.location}
+                              {day.driveTime ? ` · ${day.driveTime}` : ""}
                             </span>
-                            <span className="font-serif text-lg font-semibold text-[var(--ink)]">
+                            <span className="font-serif text-lg font-medium text-[var(--ink)]">
                               {day.title}
                             </span>
                           </div>
                         </div>
                         <span
-                          className="text-xl font-semibold text-[var(--ink)] group-open:rotate-45 transition-transform shrink-0"
+                          className="text-xl font-medium text-[var(--ink)] group-open:rotate-45 transition-transform shrink-0"
                           aria-hidden="true"
                         >
                           +
@@ -278,10 +315,20 @@ export default async function TourDetailPage({ params }: TourPageProps) {
 
                         <div className="pt-2 flex flex-wrap gap-x-6 gap-y-1 text-[14px] border-t border-[var(--line)]">
                           <span>
-                            Meals: <strong className="text-[var(--ink)]">{day.meals}</strong>
+                            Meals:{" "}
+                            <strong className="text-[var(--ink)]">
+                              {day.meals}
+                            </strong>
                           </span>
                           <span>
-                            Stay: <strong className="text-[var(--ink)]">{day.accommodationType}</strong>
+                            {tourType === "day"
+                              ? "Pickup: "
+                              : tourType === "transfer"
+                              ? "Vehicle: "
+                              : "Stay: "}
+                            <strong className="text-[var(--ink)]">
+                              {day.accommodationType}
+                            </strong>
                           </span>
                         </div>
                       </div>
@@ -299,8 +346,11 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   <ul className="space-y-2 text-[15px] text-[var(--ink-muted)]">
                     {tour.included.map((item, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="text-[var(--leaf)] font-bold shrink-0" aria-hidden="true">
-                          ✓
+                        <span
+                          className="text-[var(--leaf)] font-bold shrink-0"
+                          aria-hidden="true"
+                        >
+                          +
                         </span>
                         <span>{item}</span>
                       </li>
@@ -315,8 +365,11 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   <ul className="space-y-2 text-[15px] text-[var(--ink-muted)]">
                     {tour.excluded.map((item, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="text-[var(--cinnamon)] font-bold shrink-0" aria-hidden="true">
-                          ×
+                        <span
+                          className="text-[var(--cinnamon-text)] font-bold shrink-0"
+                          aria-hidden="true"
+                        >
+                          −
                         </span>
                         <span>{item}</span>
                       </li>
@@ -327,9 +380,11 @@ export default async function TourDetailPage({ params }: TourPageProps) {
 
               {/* FAQ */}
               <section className="bg-[var(--surface)] p-6 sm:p-8 rounded-2xl border border-[var(--line)] space-y-4">
-                <h2 className="font-serif text-[var(--ink)]">Common questions</h2>
+                <h2 className="font-serif text-[var(--ink)]">
+                  Common questions
+                </h2>
                 <div className="space-y-3">
-                  {faqs.slice(0, 4).map((f, i) => (
+                  {displayFaqs.map((f, i) => (
                     <details
                       key={i}
                       className="rounded-xl bg-[var(--sand)] border border-[var(--line)] p-4"
@@ -353,59 +408,21 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 tourTitle={tour.title}
                 durationLabel={durationLabel}
                 fromPriceUsd={tour.fromPriceUsd}
+                priceUnit={tour.priceUnit}
+                tourType={tourType}
                 isDayExperience={tour.isDayExperience}
               />
             </div>
           </div>
 
-          {/* Related Tours */}
+          {/* Related Tours — Unified TourCard */}
           <section className="mt-16 pt-12 border-t border-[var(--line)]">
             <h2 className="font-serif text-[var(--ink)] mb-6">
               Similar trips you might like
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
               {relatedTours.map((rel) => (
-                <article
-                  key={rel.slug}
-                  className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] overflow-hidden flex flex-col justify-between"
-                >
-                  <Link
-                    href={`/tours/${rel.slug}`}
-                    className="block relative aspect-[16/10] bg-[var(--sand-deep)]"
-                  >
-                    <Image
-                      src={rel.heroImage}
-                      alt={rel.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                  </Link>
-                  <div className="p-5 space-y-2">
-                    <p className="text-[13px] font-semibold text-[var(--ocean)]">
-                      {rel.durationLabel || `${rel.durationDays} days`} · {rel.category}
-                    </p>
-                    <h3 className="font-serif text-[var(--ink)]">
-                      <Link href={`/tours/${rel.slug}`} className="hover:text-[var(--ocean)]">
-                        {rel.title}
-                      </Link>
-                    </h3>
-                    <p className="text-[14px] text-[var(--ink-muted)] line-clamp-2">
-                      {rel.tagline}
-                    </p>
-                    <div className="pt-3 flex items-center justify-between text-[15px]">
-                      <span className="font-semibold text-[var(--ink)]">
-                        From ${rel.fromPriceUsd.toLocaleString("en-US")}
-                      </span>
-                      <Link
-                        href={`/tours/${rel.slug}`}
-                        className="font-semibold text-[var(--cinnamon)] hover:underline"
-                      >
-                        View →
-                      </Link>
-                    </div>
-                  </div>
-                </article>
+                <TourCard key={rel.slug} tour={rel} ctaLabel="View tour" />
               ))}
             </div>
           </section>

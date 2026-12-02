@@ -1,5 +1,12 @@
-import { Tour, TourCategory, ComfortLevel } from "@/lib/types";
+import {
+  Tour,
+  TourCategory,
+  ComfortLevel,
+  TourType,
+  PriceUnit,
+} from "@/lib/types";
 import { tours as legacyTours } from "@/data/existingTours";
+import { dayAndShortBreakTours } from "@/data/tours/day-and-short-breaks";
 
 const ALL_YEAR_MONTHS = [
   "Jan",
@@ -21,6 +28,9 @@ const EAST_COAST_MONTHS = ["May", "Jun", "Jul", "Aug", "Sep"];
 const CULTURAL_MONTHS = ["Jan", "Feb", "Mar", "Jun", "Jul", "Aug", "Sep"];
 
 interface LegacyEnrichment {
+  seoTitle: string;
+  type: TourType;
+  priceUnit: PriceUnit;
   categories: TourCategory[];
   comfortLevel: ComfortLevel;
   bestMonths: string[];
@@ -31,6 +41,9 @@ interface LegacyEnrichment {
 
 const legacyEnrichments: Record<string, LegacyEnrichment> = {
   "grand-ceylon-heritage": {
+    seoTitle: "12-Day Sri Lanka Heritage, Hill Country & South Coast Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Culture", "Wildlife", "Beach"],
     comfortLevel: "Comfortable",
     bestMonths: ALL_YEAR_MONTHS,
@@ -43,6 +56,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 1,
   },
   "wild-ceylon-safari": {
+    seoTitle: "10-Day Sri Lanka Wildlife & National Parks Safari Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Wildlife", "Adventure"],
     comfortLevel: "Comfortable",
     bestMonths: ["Jan", "Feb", "Mar", "Apr", "Jul", "Aug", "Sep"],
@@ -55,6 +71,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 2,
   },
   "serendipity-honeymoon": {
+    seoTitle: "10-Day Sri Lanka Luxury Honeymoon Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Honeymoon", "Luxury", "Beach"],
     comfortLevel: "Luxury",
     bestMonths: SOUTH_WEST_MONTHS,
@@ -67,6 +86,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 3,
   },
   "southern-coast-surf-solitude": {
+    seoTitle: "8-Day Southern Coast & Galle Beach Holiday",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Beach", "Adventure"],
     comfortLevel: "Comfortable",
     bestMonths: SOUTH_WEST_MONTHS,
@@ -79,6 +101,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 5,
   },
   "highland-tea-trails-peaks": {
+    seoTitle: "9-Day Sri Lanka Hill Country, Tea Trails & Train Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Adventure", "Culture"],
     comfortLevel: "Comfortable",
     bestMonths: ["Jan", "Feb", "Mar", "Apr", "Jul", "Aug", "Sep"],
@@ -91,6 +116,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 6,
   },
   "island-family-expedition": {
+    seoTitle: "11-Day Family Sri Lanka Wildlife & Beach Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Family", "Wildlife", "Beach"],
     comfortLevel: "Comfortable",
     bestMonths: ALL_YEAR_MONTHS,
@@ -103,6 +131,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 7,
   },
   "royal-ceylon-luxury-sanctuary": {
+    seoTitle: "14-Day Sri Lanka Boutique & Luxury Private Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Luxury", "Culture", "Beach"],
     comfortLevel: "Luxury",
     bestMonths: SOUTH_WEST_MONTHS,
@@ -115,6 +146,9 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
     popularRank: 8,
   },
   "cultural-triangle-sigiriya": {
+    seoTitle: "6-Day Sri Lanka Cultural Triangle & Sigiriya Tour",
+    type: "multi-day",
+    priceUnit: "per_person",
     categories: ["Culture"],
     comfortLevel: "Comfortable",
     bestMonths: CULTURAL_MONTHS,
@@ -128,10 +162,14 @@ const legacyEnrichments: Record<string, LegacyEnrichment> = {
   },
 };
 
+// Original 8 signature journeys — prices preserved untouched from src/data/existingTours.ts
 const enrichedLegacyTours: Tour[] = legacyTours.map((tour) => {
   const extra = legacyEnrichments[tour.slug];
   return {
     ...tour,
+    seoTitle: extra?.seoTitle ?? tour.title,
+    type: extra?.type ?? "multi-day",
+    priceUnit: extra?.priceUnit ?? "per_person",
     categories: extra?.categories ?? [tour.category],
     comfortLevel: extra?.comfortLevel ?? "Comfortable",
     bestMonths: extra?.bestMonths ?? ALL_YEAR_MONTHS,
@@ -142,18 +180,22 @@ const enrichedLegacyTours: Tour[] = legacyTours.map((tour) => {
   };
 });
 
-const newTours: Tour[] = [
+// 12 tours with unconfirmed placeholder prices cleaned up to null (TODO(price))
+const catalogTours: Tour[] = [
   // 1. Galle & Southern Coast Escape (3 days)
   {
     slug: "galle-southern-coast-escape",
     title: "Galle & Southern Coast Escape",
+    seoTitle: "3-Day Galle & Southern Coast Beach Break",
     tagline: "Historic fort walls, calm swimming bays, and easy southern pace in three days.",
+    type: "short-break",
+    priceUnit: "per_person",
     category: "Beach",
     categories: ["Beach", "Culture"],
     comfortLevel: "Comfortable",
     durationDays: 3,
     durationNights: 2,
-    fromPriceUsd: 520, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $520 per person
     heroImage: "/images/destinations/galle.jpg",
     gallery: [
       "/images/destinations/galle.jpg",
@@ -223,13 +265,16 @@ const newTours: Tour[] = [
   {
     slug: "sigiriya-kandy-tea-country-express",
     title: "Sigiriya, Kandy & Tea Country Express",
+    seoTitle: "5-Day Sigiriya, Kandy & Tea Country Express Tour",
     tagline: "Ancient rock fort, sacred temple, and green tea hills in five well-paced days.",
+    type: "multi-day",
+    priceUnit: "per_person",
     category: "Culture",
     categories: ["Culture", "Adventure"],
     comfortLevel: "Comfortable",
     durationDays: 5,
     durationNights: 4,
-    fromPriceUsd: 890, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $890 per person
     heroImage: "/images/hero/hero-sigiriya.jpg",
     gallery: [
       "/images/hero/hero-sigiriya.jpg",
@@ -319,13 +364,16 @@ const newTours: Tour[] = [
   {
     slug: "ella-hill-country-by-train",
     title: "Ella & Hill Country by Train",
+    seoTitle: "5-Day Ella & Sri Lanka Hill Country Train Tour",
     tagline: "Scenic highland railway, misty viewpoints, waterfalls, and easy mountain walks.",
+    type: "multi-day",
+    priceUnit: "per_person",
     category: "Adventure",
     categories: ["Adventure", "Culture"],
     comfortLevel: "Comfortable",
     durationDays: 5,
     durationNights: 4,
-    fromPriceUsd: 950, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $950 per person
     heroImage: "/images/experiences/scenic-blue-train.jpg",
     gallery: [
       "/images/experiences/scenic-blue-train.jpg",
@@ -415,13 +463,16 @@ const newTours: Tour[] = [
   {
     slug: "budget-friendly-sri-lanka-round-trip",
     title: "Budget-Friendly Sri Lanka Round Trip",
+    seoTitle: "7-Day Budget-Friendly Sri Lanka Round Trip",
     tagline: "Culture, hill country, wildlife safari, and beach stays at smart value.",
+    type: "multi-day",
+    priceUnit: "per_person",
     category: "Culture",
     categories: ["Culture", "Wildlife", "Beach"],
     comfortLevel: "Budget",
     durationDays: 7,
     durationNights: 6,
-    fromPriceUsd: 890, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $890 per person
     heroImage: "/images/tours/island-family-expedition.jpg",
     gallery: [
       "/images/tours/island-family-expedition.jpg",
@@ -528,13 +579,16 @@ const newTours: Tour[] = [
   {
     slug: "wildlife-weekend-yala-udawalawe",
     title: "Wildlife Weekend: Yala & Udawalawe",
+    seoTitle: "3-Day Yala & Udawalawe Wildlife Safari Break",
     tagline: "Three days dedicated to wild elephants, leopards, crocodiles, and birdlife.",
+    type: "short-break",
+    priceUnit: "per_person",
     category: "Wildlife",
     categories: ["Wildlife", "Adventure"],
     comfortLevel: "Comfortable",
     durationDays: 3,
     durationNights: 2,
-    fromPriceUsd: 480, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $480 per person
     heroImage: "/images/destinations/yala.jpg",
     gallery: [
       "/images/destinations/yala.jpg",
@@ -604,13 +658,16 @@ const newTours: Tour[] = [
   {
     slug: "ancient-kingdoms-short-break",
     title: "Ancient Kingdoms Short Break",
+    seoTitle: "4-Day Sri Lanka Ancient Kingdoms Cultural Tour",
     tagline: "Anuradhapura, Polonnaruwa, Sigiriya, and Dambulla in four cultural days.",
+    type: "short-break",
+    priceUnit: "per_person",
     category: "Culture",
     categories: ["Culture"],
     comfortLevel: "Comfortable",
     durationDays: 4,
     durationNights: 3,
-    fromPriceUsd: 640, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $640 per person
     heroImage: "/images/destinations/anuradhapura.jpg",
     gallery: [
       "/images/destinations/anuradhapura.jpg",
@@ -690,13 +747,16 @@ const newTours: Tour[] = [
   {
     slug: "east-coast-arugam-bay",
     title: "East Coast & Arugam Bay (May–Sep)",
+    seoTitle: "9-Day Sri Lanka East Coast, Trincomalee & Arugam Bay Tour",
     tagline: "Follow the dry summer sun to Trincomalee coral reefs, Pasikudah, and Arugam Bay surf.",
+    type: "multi-day",
+    priceUnit: "per_person",
     category: "Beach",
     categories: ["Beach", "Adventure", "Wildlife"],
     comfortLevel: "Comfortable",
     durationDays: 9,
     durationNights: 8,
-    fromPriceUsd: 1550, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $1550 per person
     heroImage: "/images/destinations/arugam-bay.jpg",
     gallery: [
       "/images/destinations/arugam-bay.jpg",
@@ -824,13 +884,16 @@ const newTours: Tour[] = [
   {
     slug: "ayurveda-wellness-retreat",
     title: "Ayurveda & Wellness Retreat",
+    seoTitle: "7-Day Sri Lanka Ayurveda & Wellness Beach Retreat",
     tagline: "Seven restorative days of traditional Sri Lankan Ayurveda, yoga, and calm ocean air.",
+    type: "multi-day",
+    priceUnit: "per_person",
     category: "Wellness",
     categories: ["Wellness", "Luxury", "Beach"],
     comfortLevel: "Luxury",
     durationDays: 7,
     durationNights: 6,
-    fromPriceUsd: 1350, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $1350 per person
     heroImage: "/images/experiences/ayurveda-wellness-retreat.jpg",
     gallery: [
       "/images/experiences/ayurveda-wellness-retreat.jpg",
@@ -941,7 +1004,10 @@ const newTours: Tour[] = [
   {
     slug: "galle-fort-heritage-walk",
     title: "Galle Fort Heritage Walk",
+    seoTitle: "Galle Fort Heritage Walking Tour (Half Day)",
     tagline: "Walk 400 years of Portuguese, Dutch, and Sri Lankan history with a local Galle host.",
+    type: "day",
+    priceUnit: "per_vehicle",
     category: "Culture",
     categories: ["Culture"],
     comfortLevel: "Comfortable",
@@ -949,7 +1015,7 @@ const newTours: Tour[] = [
     durationNights: 0,
     durationLabel: "Half day",
     isDayExperience: true,
-    fromPriceUsd: 45, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $45 per person
     heroImage: "/images/experiences/galle-fort-ramparts.jpg",
     gallery: [
       "/images/experiences/galle-fort-ramparts.jpg",
@@ -987,7 +1053,7 @@ const newTours: Tour[] = [
           "Meet at the Clock Tower or your hotel. Spend three unhurried hours exploring bastions, historic churches, old mansions, and sunset viewpoints along the sea wall.",
         highlights: ["Clock Tower", "Lighthouse", "Maritime stories", "Sunset ramparts"],
         meals: "Refreshment included",
-        accommodationType: "Day experience (no overnight)",
+        accommodationType: "Pickup from your hotel",
       },
     ],
   },
@@ -996,7 +1062,10 @@ const newTours: Tour[] = [
   {
     slug: "mirissa-whale-watching-day-trip",
     title: "Mirissa Whale Watching (Nov–Apr)",
+    seoTitle: "Mirissa Whale Watching Day Trip from Galle (Nov–Apr)",
     tagline: "Early-morning boat trip from Galle to spot blue whales and dolphins off Mirissa.",
+    type: "day",
+    priceUnit: "per_vehicle",
     category: "Wildlife",
     categories: ["Wildlife", "Beach"],
     comfortLevel: "Comfortable",
@@ -1004,7 +1073,7 @@ const newTours: Tour[] = [
     durationNights: 0,
     durationLabel: "Half day",
     isDayExperience: true,
-    fromPriceUsd: 85, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $85 per person
     heroImage: "/images/experiences/blue-whale-expedition.jpg",
     gallery: [
       "/images/experiences/blue-whale-expedition.jpg",
@@ -1020,6 +1089,7 @@ const newTours: Tour[] = [
     ],
     routeSummary: ["Galle", "Mirissa Harbour", "Southern Deep Trench", "Galle"],
     bestSeasons: "November to April",
+    seasonNote: "Best season November to April; sailings depend on sea conditions (TODO(verify) partner operator).",
     bestMonths: SOUTH_WEST_MONTHS,
     suitableFor: ["Wildlife lovers", "Families", "Couples"],
     popularRank: 19,
@@ -1039,10 +1109,10 @@ const newTours: Tour[] = [
         title: "Dawn Whale Watching off Mirissa",
         location: "Mirissa",
         description:
-          "5:45 AM pickup from Galle to reach Mirissa harbour for the 6:30 AM sailing. Spend 3–4 hours offshore looking for blue whales and dolphins before returning to your hotel.",
+          "Early morning pickup from Galle to reach Mirissa harbour. Spend 3–4 hours offshore watching whales and dolphins from a respectful distance (no swimming with or feeding marine wildlife) before returning to your hotel.",
         highlights: ["Blue whale sightings (seasonal)", "Spinner dolphins", "Ocean sunrise"],
         meals: "Light breakfast on board",
-        accommodationType: "Day experience (no overnight)",
+        accommodationType: "Pickup from your hotel",
       },
     ],
   },
@@ -1051,15 +1121,18 @@ const newTours: Tour[] = [
   {
     slug: "sinharaja-rainforest-day-trip",
     title: "Sinharaja Rainforest Day Trip",
+    seoTitle: "Sinharaja Rainforest Guided Day Trip from Galle",
     tagline: "Guided forest walk in Sri Lanka's last primary UNESCO rainforest, departing Galle.",
+    type: "day",
+    priceUnit: "per_vehicle",
     category: "Wildlife",
-    categories: ["Wildlife", "Adventure"],
+    categories: ["Wildlife", "Nature"],
     comfortLevel: "Comfortable",
     durationDays: 1,
     durationNights: 0,
     durationLabel: "Full day",
     isDayExperience: true,
-    fromPriceUsd: 110, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $110 per person
     heroImage: "/images/tours/highland-tea-trails-peaks.jpg",
     gallery: [
       "/images/tours/highland-tea-trails-peaks.jpg",
@@ -1093,11 +1166,12 @@ const newTours: Tour[] = [
         day: 1,
         title: "Full-Day Sinharaja Rainforest Walk",
         location: "Sinharaja Forest Reserve",
+        driveTime: "About 2 hours each way",
         description:
           "Early morning pickup from Galle (about 2 hours' drive). Spend 4 hours walking shaded forest trails with a naturalist, enjoy a village lunch, and return to Galle by late afternoon.",
         highlights: ["Endemic birds", "Rainforest waterfalls", "Village lunch"],
         meals: "Lunch included",
-        accommodationType: "Day experience (no overnight)",
+        accommodationType: "Pickup from your hotel",
       },
     ],
   },
@@ -1106,15 +1180,18 @@ const newTours: Tour[] = [
   {
     slug: "cooking-class-spice-garden-galle",
     title: "Cooking Class & Spice Garden",
+    seoTitle: "Galle Sri Lankan Cooking Class & Spice Garden Tour (Half Day)",
     tagline: "Market visit, spice tour, and hands-on clay-pot Sri Lankan curry cooking in Galle.",
-    category: "Culture",
-    categories: ["Culture"],
+    type: "day",
+    priceUnit: "per_vehicle",
+    category: "Food",
+    categories: ["Food", "Culture"],
     comfortLevel: "Comfortable",
     durationDays: 1,
     durationNights: 0,
     durationLabel: "Half day",
     isDayExperience: true,
-    fromPriceUsd: 60, // TODO(confirm price)
+    fromPriceUsd: null, // TODO(price): was $60 per person
     heroImage: "/images/experiences/galle-curry-culinary-masterclass.jpg",
     gallery: [
       "/images/experiences/galle-curry-culinary-masterclass.jpg",
@@ -1148,13 +1225,18 @@ const newTours: Tour[] = [
         title: "Market Tour, Spice Garden & Clay-Pot Cooking",
         location: "Galle",
         description:
-          "Start at 9:30 AM with a lively market walk to pick fresh vegetables and spices. Head to our partner home kitchen to grate fresh coconut, roast curry spices, cook over clay pots, and enjoy lunch together.",
+          "Start in the morning with a lively market walk to pick fresh vegetables and spices. Head to our partner home kitchen to grate fresh coconut, roast curry spices, cook over clay pots, and enjoy lunch together.",
         highlights: ["Fresh market produce", "Coconut sambol", "Clay-pot curries"],
         meals: "Full lunch & Ceylon tea",
-        accommodationType: "Day experience (no overnight)",
+        accommodationType: "Pickup from your hotel",
       },
     ],
   },
 ];
 
-export const tours: Tour[] = [...enrichedLegacyTours, ...newTours];
+// Central tours index — modular tour batches merge here
+export const tours: Tour[] = [
+  ...enrichedLegacyTours,
+  ...catalogTours,
+  ...dayAndShortBreakTours,
+];

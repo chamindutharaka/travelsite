@@ -8,7 +8,7 @@ export const tours: Tour[] = [
     category: "Culture",
     durationDays: 12,
     durationNights: 11,
-    fromPriceUsd: 2450,
+    fromPriceUsd: null, // TODO(price): was $2450 per person
     heroImage: "/images/tours/grand-ceylon-heritage.jpg",
     overview:
       "Our signature tailor-made journey across the cultural and natural spine of Sri Lanka. From the dramatic monolith of Sigiriya and sacred Buddhist relics of Kandy to misty tea estates in Nuwara Eliya, wild leopard tracking in Yala, and the living ramparts of Galle Fort. Every day is supported by your private dedicated chauffeur-guide.",
@@ -168,7 +168,7 @@ export const tours: Tour[] = [
     category: "Wildlife",
     durationDays: 9,
     durationNights: 8,
-    fromPriceUsd: 2180,
+    fromPriceUsd: null, // TODO(price): was $2180 per person
     heroImage: "/images/tours/wild-ceylon-safari.jpg",
     overview:
       "Crafted for wildlife photographers and conservation enthusiasts, this focused expedition journeys through Sri Lanka’s greatest bio-diverse habitats. Encounter wild elephant herds in Udawalawe, track leopards across Yala’s dramatic coastline, and cruise into deep sapphire waters off Mirissa to watch blue whales swim alongside dolphins.",
@@ -287,7 +287,7 @@ export const tours: Tour[] = [
     category: "Honeymoon",
     durationDays: 11,
     durationNights: 10,
-    fromPriceUsd: 3200,
+    fromPriceUsd: null, // TODO(price): was $3200 per person
     heroImage: "/images/tours/serendipity-honeymoon.jpg",
     overview:
       "Handcrafted specifically for couples and honeymooners seeking slow luxury, seclusion, and unforgettable shared moments. Stay in romantic private pool villas, wake to misty mountain panoramas in the tea country, enjoy candlelit dining on private ocean coves, and let our discreet chauffeur-guide take care of every road detail.",
@@ -418,7 +418,7 @@ export const tours: Tour[] = [
     category: "Beach",
     durationDays: 8,
     durationNights: 7,
-    fromPriceUsd: 1650,
+    fromPriceUsd: null, // TODO(price): was $1650 per person
     heroImage: "/images/tours/southern-coast-surf-solitude.jpg",
     overview:
       "For ocean devotees, surfers, and travellers who crave the rhythms of the sea. Starting from our home base in Galle, journey through bohemian surf towns, hidden horseshoe bays, and chic coastal boutiques along Sri Lanka’s glorious south coast.",
@@ -452,7 +452,7 @@ export const tours: Tour[] = [
     category: "Adventure",
     durationDays: 10,
     durationNights: 9,
-    fromPriceUsd: 2290,
+    fromPriceUsd: null, // TODO(price): was $2290 per person
     heroImage: "/images/tours/highland-tea-trails-peaks.jpg",
     overview:
       "Designed for hikers, nature lovers, and active adventurers. Trek through the UNESCO-protected Knuckles Mountain Range, hike to the dramatic drop of World’s End, walk across the Nine Arches railway bridge, and experience the timeless colonial serenity of Sri Lanka’s high-altitude tea plantations.",
@@ -488,7 +488,7 @@ export const tours: Tour[] = [
     category: "Family",
     durationDays: 12,
     durationNights: 11,
-    fromPriceUsd: 2850,
+    fromPriceUsd: null, // TODO(price): was $2850 per person
     heroImage: "/images/tours/island-family-expedition.jpg",
     overview:
       "Crafted with family comfort, safety, and engagement at its heart. Featuring child-friendly driving times, spacious family suites, thrilling wildlife encounters, hands-on cooking classes, safe swimming bays, and a private chauffeur-guide who feels like a trusted family friend.",
@@ -526,7 +526,7 @@ export const tours: Tour[] = [
     category: "Luxury",
     durationDays: 14,
     durationNights: 13,
-    fromPriceUsd: 4900,
+    fromPriceUsd: null, // TODO(price): was $4900 per person
     heroImage: "/images/tours/royal-ceylon-luxury-sanctuary.jpg",
     overview:
       "Curated for discerning international travellers who expect uncompromising elegance, discretion, and world-class hospitality. Stay exclusively in Relais & Châteaux retreats, private Geoffrey Bawa-designed estate villas, and luxury tented pavilions with private butlers, fine wines, and custom dining at every turn.",
@@ -566,7 +566,7 @@ export const tours: Tour[] = [
     category: "Culture",
     durationDays: 7,
     durationNights: 6,
-    fromPriceUsd: 1480,
+    fromPriceUsd: null, // TODO(price): was $1480 per person
     heroImage: "/images/tours/cultural-triangle-sigiriya.jpg",
     overview:
       "An exceptional 7-day journey designed for travellers who wish to immerse themselves in Sri Lanka’s ancient chronicles, stone architecture, and Buddhist art without rush. From the millennium-old ruins of Anuradhapura and Polonnaruwa to the frescoed rock citadel of Sigiriya and the sacred hill capital of Kandy.",

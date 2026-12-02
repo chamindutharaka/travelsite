@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
+import { ShortlistProvider } from "@/components/providers/ShortlistProvider";
 import { Analytics } from "@/components/analytics/Analytics";
 
 const fraunces = Fraunces({
@@ -112,13 +113,15 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--sand)] text-[var(--ink)] font-sans antialiased">
         <CurrencyProvider>
-          <SkipLink />
-          <Header />
-          <main id="main-content" className="flex-grow">
-            {children}
-          </main>
-          <Footer />
-          <FloatingWhatsApp />
+          <ShortlistProvider>
+            <SkipLink />
+            <Header />
+            <main id="main-content" className="flex-grow">
+              {children}
+            </main>
+            <Footer />
+            <FloatingWhatsApp />
+          </ShortlistProvider>
         </CurrencyProvider>
         <Analytics />
       </body>

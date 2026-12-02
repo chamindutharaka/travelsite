@@ -6,8 +6,11 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Container } from "./Container";
 import { MobileNav } from "./MobileNav";
-import { useCurrency } from "@/components/providers/CurrencyProvider";
-import { CURRENCIES, CurrencyCode, site } from "@/lib/site";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+// Currency switcher commented out until tour prices are confirmed:
+// import { useCurrency } from "@/components/providers/CurrencyProvider";
+// import { CURRENCIES, CurrencyCode, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 const HERO_ROUTES = new Set([
   "/",
@@ -21,13 +24,13 @@ const HERO_ROUTES = new Set([
   "/plan-your-trip",
 ]);
 
-const CURRENCY_CODES: CurrencyCode[] = ["USD", "EUR", "GBP", "LKR"];
+// const CURRENCY_CODES: CurrencyCode[] = ["USD", "EUR", "GBP", "LKR"];
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const pathname = usePathname();
-  const { currency, setCurrency } = useCurrency();
+  // const { currency, setCurrency } = useCurrency();
   const hasFullBleedHero = HERO_ROUTES.has(pathname);
 
   useEffect(() => {
@@ -74,15 +77,15 @@ export function Header() {
               <span
                 className={`font-serif text-[1.25rem] sm:text-2xl font-medium tracking-[-0.02em] leading-none transition-colors duration-300 ${
                   useLightBar
-                    ? "text-[#1A1A1A] group-hover:text-[#EF6427]"
+                    ? "text-[#1A1A1A] group-hover:text-[var(--cinnamon-text)]"
                     : "text-white group-hover:text-white/85"
                 }`}
               >
                 {site.brandName}
               </span>
               <span
-                className={`text-[10px] font-medium uppercase tracking-[0.22em] mt-1 transition-colors duration-300 ${
-                  useLightBar ? "text-[#5C5852]" : "text-white/75"
+                className={`text-[11px] font-medium uppercase tracking-[0.2em] mt-1 transition-colors duration-300 ${
+                  useLightBar ? "text-[var(--ink-muted)]" : "text-white/80"
                 }`}
               >
                 {site.city} · {site.country}
@@ -103,13 +106,13 @@ export function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-3 py-2 min-h-[44px] inline-flex items-center text-[14px] font-medium tracking-[-0.005em] transition-colors duration-300 hover-underline ${
+                    className={`px-3 py-2 min-h-[44px] inline-flex items-center text-[14.5px] font-medium tracking-[-0.005em] transition-colors duration-300 hover-underline ${
                       useLightBar
                         ? isActive
-                          ? "text-[#EF6427]"
-                          : "text-[#1A1A1A]/80 hover:text-[#1A1A1A]"
+                          ? "text-[var(--cinnamon-text)]"
+                          : "text-[#1A1A1A]/85 hover:text-[#1A1A1A]"
                         : isActive
-                        ? "text-[#EF6427]"
+                        ? "text-[#FBFAF8] underline underline-offset-4 decoration-[#EF6427]"
                         : "text-white/90 hover:text-white"
                     }`}
                   >
@@ -119,8 +122,10 @@ export function Header() {
               })}
             </nav>
 
-            {/* Desktop Currency + CTA */}
+            {/* Desktop Language Switcher + CTA */}
             <div className="hidden lg:flex items-center gap-3">
+              <LanguageSwitcher variant="header" useLightBar={useLightBar} />
+              {/*
               <label htmlFor="desktop-currency" className="sr-only">
                 Display currency (approximate)
               </label>
@@ -129,7 +134,7 @@ export function Header() {
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
                 title="Approximate currency conversion"
-                className={`min-h-[40px] px-2.5 py-1.5 rounded-full text-[13px] font-medium border transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors cursor-pointer ${
                   useLightBar
                     ? "bg-transparent border-black/15 text-[#1A1A1A]"
                     : "bg-white/10 border-white/25 text-white backdrop-blur-sm"
@@ -145,13 +150,14 @@ export function Header() {
                   </option>
                 ))}
               </select>
+              */}
 
               <Link
                 href="/plan-your-trip"
-                className={`inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-full text-[14px] font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-full text-[14.5px] font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   useLightBar
-                    ? "bg-[#1A1A1A] text-[#FBFAF8] hover:bg-[#EF6427]"
-                    : "bg-[#FBFAF8] text-[#1A1A1A] hover:bg-[#EF6427] hover:text-white"
+                    ? "bg-[#1A1A1A] text-[#FBFAF8] hover:bg-[var(--cinnamon-text)] hover:text-white"
+                    : "bg-[#FBFAF8] text-[#1A1A1A] hover:bg-[var(--cinnamon-text)] hover:text-white"
                 }`}
               >
                 Plan your trip
@@ -162,10 +168,10 @@ export function Header() {
             <div className="flex items-center gap-2 lg:hidden">
               <Link
                 href="/plan-your-trip"
-                className={`inline-flex items-center justify-center min-h-[40px] px-4 py-2 text-[13px] font-medium rounded-full transition-colors ${
+                className={`inline-flex items-center justify-center min-h-[44px] px-4 py-2 text-[13.5px] font-medium rounded-full transition-colors ${
                   useLightBar
-                    ? "bg-[#1A1A1A] text-[#FBFAF8]"
-                    : "bg-[#FBFAF8] text-[#1A1A1A]"
+                    ? "bg-[#1A1A1A] text-[#FBFAF8] hover:bg-[var(--cinnamon-text)]"
+                    : "bg-[#FBFAF8] text-[#1A1A1A] hover:bg-[var(--cinnamon-text)] hover:text-white"
                 }`}
               >
                 Plan trip

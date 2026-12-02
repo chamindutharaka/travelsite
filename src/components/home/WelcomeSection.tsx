@@ -31,7 +31,7 @@ export function WelcomeSection() {
             <EditorialReveal>
               <div className="flex items-center gap-3 mb-3.5">
                 <span className="w-7 h-[1px] bg-[var(--cinnamon)]" />
-                <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--ink-muted)]">
+                <p className="eyebrow-label">
                   About {site.brandName}
                 </p>
               </div>
@@ -39,7 +39,9 @@ export function WelcomeSection() {
               <h2 id="welcome-heading" className="font-serif text-[var(--ink)]">
                 <LineRise>Easy, personal Sri Lanka trips</LineRise>
                 <LineRise delay={0.08}>
-                  <span className="italic font-light">planned on the island.</span>
+                  <span className="italic font-light text-[var(--cinnamon)]">
+                    planned on the island.
+                  </span>
                 </LineRise>
               </h2>
             </EditorialReveal>

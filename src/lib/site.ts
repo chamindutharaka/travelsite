@@ -57,6 +57,8 @@ export const site = {
   // Optional analytics (configured via environment variables)
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_ID || "",
   plausibleDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "",
+  googleTranslateScriptUrl:
+    "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit",
 } as const;
 
 export function formatApproxPrice(

@@ -33,6 +33,32 @@ export function Analytics() {
           strategy="afterInteractive"
         />
       )}
+
+      {/* Single root mount container for Google Translate (shared by desktop & mobile) */}
+      <div
+        id="google_translate_element"
+        className="sr-only notranslate"
+        aria-hidden="true"
+      />
+      <Script id="google-translate-init" strategy="afterInteractive">
+        {`
+          window.googleTranslateElementInit = function () {
+            var el = document.getElementById('google_translate_element');
+            if (!el || !window.google || !window.google.translate) return;
+            if (el.childElementCount > 0) return;
+            new window.google.translate.TranslateElement({
+              pageLanguage: 'en',
+              includedLanguages: 'en,de,fr,ru,zh-CN,ja,es,it,nl,si,ta',
+              autoDisplay: false
+            }, 'google_translate_element');
+          };
+        `}
+      </Script>
+      <Script
+        id="google-translate-script"
+        src={site.googleTranslateScriptUrl}
+        strategy="afterInteractive"
+      />
     </>
   );
 }

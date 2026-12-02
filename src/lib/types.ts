@@ -6,7 +6,23 @@ export type TourCategory =
   | "Wildlife"
   | "Family"
   | "Luxury"
-  | "Wellness";
+  | "Wellness"
+  | "Nature"
+  | "Food"
+  | "Hiking";
+
+export type TourType = "multi-day" | "short-break" | "day" | "transfer";
+
+export type PriceUnit = "per_person" | "per_vehicle" | "per_group";
+
+export type TripStyle =
+  | "Honeymoon"
+  | "Family"
+  | "Luxury"
+  | "Solo"
+  | "Stopover"
+  | "Couples"
+  | "Friends";
 
 export type ComfortLevel = "Budget" | "Comfortable" | "Luxury";
 
@@ -14,37 +30,51 @@ export interface DayPlan {
   day: number;
   title: string;
   location: string;
+  driveTime?: string;
   description: string;
   highlights: string[];
   meals: string;
   accommodationType: string;
 }
 
+export interface TourFaq {
+  question: string;
+  answer: string;
+}
+
 export interface Tour {
   slug: string;
   title: string;
+  seoTitle?: string;
   tagline: string;
+  type?: TourType;
+  priceUnit?: PriceUnit;
   category: TourCategory;
   categories?: TourCategory[];
+  tripStyles?: TripStyle[];
   comfortLevel?: ComfortLevel;
   durationDays: number;
   durationNights: number;
   durationLabel?: string;
   isDayExperience?: boolean;
-  fromPriceUsd: number;
+  fromPriceUsd: number | null;
   heroImage: string;
   gallery?: string[];
   overview: string;
   highlights: string[];
   routeSummary: string[];
   bestSeasons: string;
+  seasonNote?: string;
   bestMonths?: string[];
   suitableFor?: string[];
+  bestFor?: string;
   popularRank?: number;
   fitnessLevel: "Easy" | "Moderate" | "Active";
   included: string[];
   excluded: string[];
   itinerary: DayPlan[];
+  faqs?: TourFaq[];
+  relatedSlugs?: string[];
 }
 
 export interface Destination {
